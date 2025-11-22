@@ -16,11 +16,11 @@ import (
 
 // MockAttendeeService is a mock for AttendeeService
 type MockAttendeeService struct {
-	attendees  []*services.Attendee
-	count      int
-	deleteErr  error
-	createErr  error
-	getAllErr  error
+	attendees   []*services.Attendee
+	count       int
+	deleteErr   error
+	createErr   error
+	getAllErr   error
 	getCountErr error
 }
 
@@ -77,10 +77,10 @@ func setupRouter() *gin.Engine {
 func TestAttendeeHandler_CreateAttendee(t *testing.T) {
 	mockService := &MockAttendeeService{}
 	handler := &AttendeeHandler{service: mockService}
-	
+
 	router := setupRouter()
 	router.POST("/attendees", handler.CreateAttendee)
-	
+
 	tests := []struct {
 		name           string
 		body           interface{}
@@ -114,21 +114,21 @@ func TestAttendeeHandler_CreateAttendee(t *testing.T) {
 			},
 		},
 	}
-	
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			mockService.createErr = nil
 			if tt.setupMock != nil {
 				tt.setupMock(mockService)
 			}
-			
+
 			body, _ := json.Marshal(tt.body)
 			req := httptest.NewRequest("POST", "/attendees", bytes.NewBuffer(body))
 			req.Header.Set("Content-Type", "application/json")
 			w := httptest.NewRecorder()
-			
+
 			router.ServeHTTP(w, req)
-			
+
 			assert.Equal(t, tt.expectedStatus, w.Code)
 		})
 	}
@@ -143,17 +143,17 @@ func TestAttendeeHandler_GetAll(t *testing.T) {
 		count: 2,
 	}
 	handler := &AttendeeHandler{service: mockService}
-	
+
 	router := setupRouter()
 	router.GET("/attendees", handler.GetAll)
-	
+
 	req := httptest.NewRequest("GET", "/attendees", nil)
 	w := httptest.NewRecorder()
-	
+
 	router.ServeHTTP(w, req)
-	
+
 	assert.Equal(t, http.StatusOK, w.Code)
-	
+
 	var response []*services.Attendee
 	err := json.Unmarshal(w.Body.Bytes(), &response)
 	require.NoError(t, err)
@@ -163,17 +163,17 @@ func TestAttendeeHandler_GetAll(t *testing.T) {
 func TestAttendeeHandler_GetCount(t *testing.T) {
 	mockService := &MockAttendeeService{count: 5}
 	handler := &AttendeeHandler{service: mockService}
-	
+
 	router := setupRouter()
 	router.GET("/count", handler.GetCount)
-	
+
 	req := httptest.NewRequest("GET", "/count", nil)
 	w := httptest.NewRecorder()
-	
+
 	router.ServeHTTP(w, req)
-	
+
 	assert.Equal(t, http.StatusOK, w.Code)
-	
+
 	var response map[string]interface{}
 	err := json.Unmarshal(w.Body.Bytes(), &response)
 	require.NoError(t, err)
@@ -188,15 +188,14 @@ func TestAttendeeHandler_Delete(t *testing.T) {
 		count: 1,
 	}
 	handler := &AttendeeHandler{service: mockService}
-	
+
 	router := setupRouter()
 	router.DELETE("/attendees/:id", handler.Delete)
-	
+
 	req := httptest.NewRequest("DELETE", "/attendees/1", nil)
 	w := httptest.NewRecorder()
-	
+
 	router.ServeHTTP(w, req)
-	
+
 	assert.Equal(t, http.StatusOK, w.Code)
 }
-

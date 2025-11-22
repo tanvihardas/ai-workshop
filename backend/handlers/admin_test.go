@@ -66,7 +66,7 @@ func TestAdminHandler_Login(t *testing.T) {
 			expectedStatus: http.StatusInternalServerError,
 		},
 	}
-	
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			mockAdminService := &MockAdminService{
@@ -74,34 +74,34 @@ func TestAdminHandler_Login(t *testing.T) {
 				generateTokenResult:    tt.token,
 				generateTokenErr:       tt.tokenErr,
 			}
-			
+
 			mockAttendeeService := &MockAttendeeService{}
 			mockSpeakerService := &MockSpeakerService{}
 			mockSessionService := &MockSessionService{}
-			
+
 			handler := &AdminHandler{
 				adminService:    mockAdminService,
 				attendeeService: mockAttendeeService,
 				speakerService:  mockSpeakerService,
 				sessionService:  mockSessionService,
 			}
-			
+
 			router := setupRouter()
 			router.POST("/login", handler.Login)
-			
+
 			body := map[string]interface{}{
 				"password": tt.password,
 			}
-			
+
 			bodyBytes, _ := json.Marshal(body)
 			req := httptest.NewRequest("POST", "/login", bytes.NewBuffer(bodyBytes))
 			req.Header.Set("Content-Type", "application/json")
 			w := httptest.NewRecorder()
-			
+
 			router.ServeHTTP(w, req)
-			
+
 			assert.Equal(t, tt.expectedStatus, w.Code)
-			
+
 			if tt.expectedStatus == http.StatusOK {
 				var response map[string]interface{}
 				err := json.Unmarshal(w.Body.Bytes(), &response)
@@ -117,24 +117,24 @@ func TestAdminHandler_Verify(t *testing.T) {
 	mockAttendeeService := &MockAttendeeService{}
 	mockSpeakerService := &MockSpeakerService{}
 	mockSessionService := &MockSessionService{}
-	
+
 	handler := &AdminHandler{
 		adminService:    mockAdminService,
 		attendeeService: mockAttendeeService,
 		speakerService:  mockSpeakerService,
 		sessionService:  mockSessionService,
 	}
-	
+
 	router := setupRouter()
 	router.GET("/verify", handler.Verify)
-	
+
 	req := httptest.NewRequest("GET", "/verify", nil)
 	w := httptest.NewRecorder()
-	
+
 	router.ServeHTTP(w, req)
-	
+
 	assert.Equal(t, http.StatusOK, w.Code)
-	
+
 	var response map[string]interface{}
 	err := json.Unmarshal(w.Body.Bytes(), &response)
 	require.NoError(t, err)
@@ -162,24 +162,24 @@ func TestAdminHandler_GetStats(t *testing.T) {
 			{ID: "1"},
 		},
 	}
-	
+
 	handler := &AdminHandler{
 		adminService:    mockAdminService,
 		attendeeService: mockAttendeeService,
 		speakerService:  mockSpeakerService,
 		sessionService:  mockSessionService,
 	}
-	
+
 	router := setupRouter()
 	router.GET("/stats", handler.GetStats)
-	
+
 	req := httptest.NewRequest("GET", "/stats", nil)
 	w := httptest.NewRecorder()
-	
+
 	router.ServeHTTP(w, req)
-	
+
 	assert.Equal(t, http.StatusOK, w.Code)
-	
+
 	var response map[string]interface{}
 	err := json.Unmarshal(w.Body.Bytes(), &response)
 	require.NoError(t, err)
@@ -187,4 +187,3 @@ func TestAdminHandler_GetStats(t *testing.T) {
 	assert.Equal(t, float64(2), response["totalSpeakers"])
 	assert.Equal(t, float64(1), response["totalSessions"])
 }
-

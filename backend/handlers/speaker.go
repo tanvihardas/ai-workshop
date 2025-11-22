@@ -67,4 +67,3 @@ func (h *SpeakerHandler) Delete(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Speaker deleted successfully"})
 }
-
